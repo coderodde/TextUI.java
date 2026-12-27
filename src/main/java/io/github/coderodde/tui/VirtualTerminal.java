@@ -1,0 +1,136 @@
+package io.github.coderodde.tui;
+
+import static io.github.coderodde.tui.MiscUtils.checkIsPositive;
+import static io.github.coderodde.tui.MiscUtils.isOutsideOfRange;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.Text;
+
+/**
+ *
+ */
+public final class VirtualTerminal extends Canvas {
+    
+    private static final int DEFAULT_FONT_SIZE          = 12;
+    private static final Color DEFAULT_BACKGROUND_COLOR = Color.BLACK;
+    private static final Color DEFAULT_FOREGROUND_COLOR = Color.WHITE;
+    
+    private final int width;
+    private final int height;
+    
+    private Font font    = Font.font("Monospaced", DEFAULT_FONT_SIZE);
+    
+    private final double characterWidth;
+    private final double characterHeight;
+    private final double characterBaseline;
+    
+    private Color backgroundColor = DEFAULT_BACKGROUND_COLOR;
+    private Color foregroundColor = DEFAULT_FOREGROUND_COLOR;
+    
+    private CharBuffer  characterBuffer;
+    private ColorBuffer colorBuffer;
+    
+    public VirtualTerminal(int width,
+                           int height,
+                           int fontSize) {
+        
+        this.width      = checkIsPositive(width);
+        this.height     = checkIsPositive(height);
+        this.font       = Font.font("Monospaced", fontSize);
+        
+        Text text = new Text("M");
+        text.setFont(font);
+        
+        this.characterWidth     = text.getLayoutBounds().getWidth();
+        this.characterHeight    = text.getLayoutBounds().getHeight();
+        this.characterBaseline  = text.getBaselineOffset();
+        
+        setWidth( Math.ceil(width  * characterWidth));
+        setHeight(Math.ceil(height * characterHeight));
+        
+        getGraphicsContext2D().setFont(font);
+    }
+    
+    public VirtualTerminal(int width, int height) {
+        this(width, height, DEFAULT_FONT_SIZE);
+    }
+    
+    public CharBuffer getCharacterBuffer() {
+        return characterBuffer;
+    }
+    
+    public ColorBuffer getColorBuffer() {
+        return colorBuffer;
+    }
+    
+    public Color getBackgroundColor() {
+        return backgroundColor;
+    }
+    
+    public Color getForegroundColor() {
+        return foregroundColor;
+    }
+    
+    public void setBackgroundColor(Color c) {
+        if (c != null) {
+            backgroundColor = c;
+        }
+    }
+    
+    public void setForegroundColor(Color c) {
+        if (c != null) {
+            foregroundColor = c;
+        }
+    }
+    
+    public void setCharacterBuffer(CharBuffer buf) {
+        characterBuffer = buf;
+    }
+    
+    public void setColorBuffer(ColorBuffer buf) {
+        colorBuffer = buf;
+    }
+    
+    public void clear() {
+        var gc = getGraphicsContext2D();
+        
+        gc.setFill(backgroundColor);
+        
+        gc.fillRect(0,
+                    0,
+                    getWidth(), 
+                    getHeight());
+    }
+    
+    public void drawCharacter(int row, int column, Character ch) {
+        if (isOutsideOfRange(row,    height) ||
+            isOutsideOfRange(column, width)) {
+            return;
+        }
+        
+        var gc = getGraphicsContext2D();
+        
+        double x = column * characterWidth;
+        double y = row    * characterHeight;
+        
+        gc.setFill(backgroundColor != null 
+                ?  backgroundColor
+                : colorBuffer.getBackgroundColor(row, column));
+        
+        gc.fillRect(x, 
+                    y, 
+                    characterWidth, 
+                    characterHeight);
+        
+        gc.setFill(foregroundColor != null
+                ?  foregroundColor
+                : colorBuffer.getForegroundColor(row, column));
+        
+        if (ch == null) {
+            gc.fillText(" ", x, y + characterBaseline);
+        } else {
+            gc.fillText(String.valueOf(ch), x, y + characterBaseline);
+        }
+    }
+}
