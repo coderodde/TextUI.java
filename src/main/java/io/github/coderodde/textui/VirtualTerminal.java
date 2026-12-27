@@ -2,7 +2,10 @@ package io.github.coderodde.textui;
 
 import static io.github.coderodde.textui.MiscUtils.checkIsPositive;
 import static io.github.coderodde.textui.MiscUtils.isOutsideOfRange;
+import java.util.ArrayList;
+import java.util.List;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
@@ -30,6 +33,8 @@ public final class VirtualTerminal extends Canvas {
     
     private CharBuffer  characterBuffer;
     private ColorBuffer colorBuffer;
+    
+    private final List<Window> windowStack = new ArrayList<>();
     
     public VirtualTerminal(int width,
                            int height,
@@ -132,5 +137,26 @@ public final class VirtualTerminal extends Canvas {
         } else {
             gc.fillText(String.valueOf(ch), x, y + characterBaseline);
         }
+    }
+    
+    public void moveWindowToFront(Window wnd) {
+        windowStack.remove(wnd);  // Remove the wnd from its current location.
+        windowStack.addLast(wnd); // Put the wnd on top of all other windows.
+    }
+    
+    public Window peekWindow(int cursorX, int cursorY) {
+        for (int i = windowStack.size() - 1; i >= 0; --i) {
+            Window wnd = windowStack.get(i);
+            
+            if (wnd.containsCell(cursorX, cursorY)) {
+                return wnd;
+            }
+        }
+        
+        return null;
+    }
+    
+    public GraphicsContext getGraphicsContext() {
+        return super.getGraphicsContext2D();
     }
 }
