@@ -1,8 +1,8 @@
-package io.github.coderodde.tui;
+package io.github.coderodde.textui;
 
-import static io.github.coderodde.tui.MiscUtils.checkIsPositive;
-import static io.github.coderodde.tui.MiscUtils.checkIsWithinRange;
-import static io.github.coderodde.tui.MiscUtils.isOutsideOfRange;
+import static io.github.coderodde.textui.MiscUtils.checkIsPositive;
+import static io.github.coderodde.textui.MiscUtils.checkIsWithinRange;
+import static io.github.coderodde.textui.MiscUtils.isOutsideOfRange;
 
 /**
  *

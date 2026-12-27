@@ -1,6 +1,6 @@
-package io.github.coderodde.tui.demo;
+package io.github.coderodde.textui.demo;
 
-import io.github.coderodde.tui.VirtualTerminal;
+import io.github.coderodde.textui.VirtualTerminal;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;

@@ -1,4 +1,4 @@
-package io.github.coderodde.tui;
+package io.github.coderodde.textui;
 
 /**
  *
