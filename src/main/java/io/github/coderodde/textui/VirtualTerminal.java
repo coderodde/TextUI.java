@@ -4,6 +4,7 @@ import static io.github.coderodde.textui.MiscUtils.checkIsPositive;
 import static io.github.coderodde.textui.MiscUtils.isOutsideOfRange;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -55,6 +56,9 @@ public final class VirtualTerminal extends Canvas {
         setHeight(Math.ceil(height * characterHeight));
         
         getGraphicsContext2D().setFont(font);
+        
+        characterBuffer = new CharBuffer (width, height);
+        colorBuffer     = new ColorBuffer(width, height);
     }
     
     public VirtualTerminal(int width, int height) {
@@ -108,6 +112,14 @@ public final class VirtualTerminal extends Canvas {
                     getHeight());
     }
     
+    public void draw() {
+        for (Window wnd : windowStack) {
+            wnd.draw();
+        }
+        
+        drawImpl();
+    }
+    
     public void drawCharacter(int row, int column, Character ch) {
         if (isOutsideOfRange(row,    height) ||
             isOutsideOfRange(column, width)) {
@@ -156,7 +168,22 @@ public final class VirtualTerminal extends Canvas {
         return null;
     }
     
+    public void pushWindow(Window wnd) {
+        windowStack.addLast(Objects.requireNonNull(wnd));
+    }
+    
     public GraphicsContext getGraphicsContext() {
         return super.getGraphicsContext2D();
+    }
+
+    private void drawImpl() {
+        for (int row = 0; row < height; ++row) {
+            for (int column = 0; column < width; ++column) {
+                
+                drawCharacter(row, 
+                              column,
+                              characterBuffer.get(row, column));
+            }
+        }
     }
 }

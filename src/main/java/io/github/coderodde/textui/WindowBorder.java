@@ -1,24 +1,23 @@
 package io.github.coderodde.textui;
 
 import java.util.Objects;
+import javafx.scene.paint.Color;
 
 /**
  * 
  */
-public final class WindowBorder {
+public record WindowBorder(Thickness    thickness,
+                           Color        backgroundColor,
+                           Color        foregroundColor) {
     
     public enum Thickness {
         SINGLE,
         DOUBLE;
     }
     
-    private final Thickness thickness;
-    
-    public WindowBorder(Thickness thickness) {
-        this.thickness = Objects.requireNonNull(thickness);
-    }
-    
-    public Thickness getThickness() {
-        return thickness;
+    public WindowBorder {
+        Objects.requireNonNull(thickness);
+        Objects.requireNonNull(backgroundColor);
+        Objects.requireNonNull(foregroundColor);
     }
 }

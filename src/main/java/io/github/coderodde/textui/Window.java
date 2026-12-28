@@ -68,18 +68,22 @@ public class Window {
 
     public void setWindowBorderTop(WindowBorder border) {
         windowBorderTop = border;
+        printWindowBorders();
     }
 
     public void setWindowBorderRight(WindowBorder border) {
         windowBorderRight = border;
+        printWindowBorders();
     }
 
     public void setWindowBorderBottom(WindowBorder border) {
         windowBorderBottom = border;
+        printWindowBorders();
     }
 
     public void setWindowBorderLeft(WindowBorder border) {
         windowBorderLeft = border;
+        printWindowBorders();
     }
 
     public void moveTo(int x, int y) {
@@ -92,9 +96,40 @@ public class Window {
                startY <= y && y < startY + height;
     }
 
-    public void paint() {
-        var gc = terminal.getGraphicsContext();
-
+    public void draw() {
+        for (int row = 0; row < height; ++row) {
+            for (int column = 0; column < width; ++column) {
+                int x = startX + column;
+                int y = startY + row;
+                
+                System.out.println("x = " + x + ", y = " + y);
+                
+                terminal.getCharacterBuffer()
+                        .set(y, x, charBuffer.get(y, x));
+                
+                terminal.getColorBuffer()
+                        .setBackgroundColor(
+                                y, 
+                                x, 
+                                colorBuffer.getBackgroundColor(y, x));
+                
+                terminal.getColorBuffer()
+                        .setForegroundColor(
+                                y, 
+                                x, 
+                                colorBuffer.getForegroundColor(y, x));
+            }
+        }
+        
+        printWindowBorders();
+    }
+    
+    public CharBuffer getCharacterBuffer() {
+        return charBuffer;
+    }
+    
+    public ColorBuffer getColorBuffer() {
+        return colorBuffer;
     }
 
     private void printWindowBorders() {
@@ -114,13 +149,13 @@ public class Window {
             return;
         }
 
-        if (windowBorderTop.getThickness() 
+        if (windowBorderTop.thickness() 
                 == WindowBorder.Thickness.SINGLE) {
 
             for (int x = 1; x < width - 1; ++x) {
                 charBuffer.set(0, x, CHAR_SINGLE_HORIZONTAL);
             }
-        } else if (windowBorderTop.getThickness()
+        } else if (windowBorderTop.thickness()
                 == WindowBorder.Thickness.DOUBLE) {
 
             for (int x = 1; x < width - 1; ++x) {
@@ -134,13 +169,13 @@ public class Window {
             return;
         }
 
-        if (windowBorderBottom.getThickness() 
+        if (windowBorderBottom.thickness() 
                 == WindowBorder.Thickness.SINGLE) {
 
             for (int x = 1; x < width - 1; ++x) {
                 charBuffer.set(0, x, CHAR_SINGLE_HORIZONTAL);
             }
-        } else if (windowBorderBottom.getThickness()
+        } else if (windowBorderBottom.thickness()
                 == WindowBorder.Thickness.DOUBLE) {
 
             for (int x = 1; x < width - 1; ++x) {
@@ -154,13 +189,13 @@ public class Window {
             return;
         }
 
-        if (windowBorderRight.getThickness() 
+        if (windowBorderRight.thickness() 
                 == WindowBorder.Thickness.SINGLE) {
 
             for (int x = 1; x < width - 1; ++x) {
                 charBuffer.set(0, x, CHAR_SINGLE_VERTICAL);
             }
-        } else if (windowBorderRight.getThickness()
+        } else if (windowBorderRight.thickness()
                 == WindowBorder.Thickness.DOUBLE) {
 
             for (int x = 1; x < width - 1; ++x) {
@@ -174,13 +209,13 @@ public class Window {
             return;
         }
 
-        if (windowBorderLeft.getThickness() 
+        if (windowBorderLeft.thickness() 
                 == WindowBorder.Thickness.SINGLE) {
 
             for (int x = 1; x < width - 1; ++x) {
                 charBuffer.set(0, x, CHAR_SINGLE_VERTICAL);
             }
-        } else if (windowBorderLeft.getThickness()
+        } else if (windowBorderLeft.thickness()
                 == WindowBorder.Thickness.DOUBLE) {
 
             for (int x = 1; x < width - 1; ++x) {
@@ -206,7 +241,7 @@ public class Window {
         if (windowBorderLeft != null && windowBorderTop != null) {
             charBuffer.set(0, 0, getTopLeftCornerChar());
         } else if (windowBorderLeft != null) {
-            WindowBorder.Thickness thickness = windowBorderLeft.getThickness();
+            WindowBorder.Thickness thickness = windowBorderLeft.thickness();
             
             if (thickness == SINGLE) {
                 charBuffer.set(0, 0, CHAR_SINGLE_VERTICAL);                
@@ -215,7 +250,7 @@ public class Window {
             }
         } else {
             // Only the top border is present:
-            WindowBorder.Thickness thickness = windowBorderTop.getThickness();
+            WindowBorder.Thickness thickness = windowBorderTop.thickness();
             
             if (thickness == SINGLE) {
                 charBuffer.set(0, 0, CHAR_SINGLE_HORIZONTAL);                
@@ -234,7 +269,7 @@ public class Window {
         if (windowBorderRight != null && windowBorderTop != null) {
             charBuffer.set(0, width - 1, getTopRightCornerChar());
         } else if (windowBorderRight != null) {
-            WindowBorder.Thickness thickness = windowBorderRight.getThickness();
+            WindowBorder.Thickness thickness = windowBorderRight.thickness();
 
             if (thickness == SINGLE) {
                 charBuffer.set(0, width - 1, CHAR_SINGLE_VERTICAL);
@@ -243,7 +278,7 @@ public class Window {
             }
         } else {
             // Only the top border is present:
-            WindowBorder.Thickness thickness = windowBorderTop.getThickness();
+            WindowBorder.Thickness thickness = windowBorderTop.thickness();
 
             if (thickness == SINGLE) {
                 charBuffer.set(0, width - 1, CHAR_SINGLE_HORIZONTAL);
@@ -264,7 +299,7 @@ public class Window {
                            width - 1,
                            getBottomRightCornerChar());
         } else if (windowBorderRight != null) {
-            WindowBorder.Thickness thickness = windowBorderRight.getThickness();
+            WindowBorder.Thickness thickness = windowBorderRight.thickness();
 
             if (thickness == SINGLE) {
                 charBuffer.set(height - 1, width - 1, CHAR_SINGLE_VERTICAL);
@@ -273,7 +308,7 @@ public class Window {
             }
         } else {
             // Only the bottom border is present:
-            WindowBorder.Thickness thickness = windowBorderBottom.getThickness();
+            WindowBorder.Thickness thickness = windowBorderBottom.thickness();
 
             if (thickness == SINGLE) {
                 charBuffer.set(height - 1, width - 1, CHAR_SINGLE_HORIZONTAL);
@@ -292,7 +327,7 @@ public class Window {
         if (windowBorderLeft != null && windowBorderBottom != null) {
             charBuffer.set(height - 1, 0, getBottomLeftCornerChar());
         } else if (windowBorderLeft != null) {
-            WindowBorder.Thickness thickness = windowBorderLeft.getThickness();
+            WindowBorder.Thickness thickness = windowBorderLeft.thickness();
 
             if (thickness == SINGLE) {
                 charBuffer.set(height - 1, 0, CHAR_SINGLE_VERTICAL);
@@ -301,7 +336,7 @@ public class Window {
             }
         } else {
             // Only the bottom border is present:
-            WindowBorder.Thickness thickness = windowBorderBottom.getThickness();
+            WindowBorder.Thickness thickness = windowBorderBottom.thickness();
 
             if (thickness == SINGLE) {
                 charBuffer.set(height - 1, 0, CHAR_SINGLE_HORIZONTAL);
@@ -313,10 +348,10 @@ public class Window {
 
     private Character getTopLeftCornerChar() {
         boolean topDouble = 
-            windowBorderTop.getThickness() == WindowBorder.Thickness.DOUBLE;
+            windowBorderTop.thickness() == WindowBorder.Thickness.DOUBLE;
 
         boolean leftDouble = 
-            windowBorderLeft.getThickness() == WindowBorder.Thickness.DOUBLE;
+            windowBorderLeft.thickness() == WindowBorder.Thickness.DOUBLE;
 
         if (topDouble) {
             if (leftDouble) {
@@ -336,10 +371,10 @@ public class Window {
     
     private Character getTopRightCornerChar() {
         boolean topDouble =
-            windowBorderTop.getThickness() == WindowBorder.Thickness.DOUBLE;
+            windowBorderTop.thickness() == WindowBorder.Thickness.DOUBLE;
 
         boolean rightDouble =
-            windowBorderRight.getThickness() == WindowBorder.Thickness.DOUBLE;
+            windowBorderRight.thickness() == WindowBorder.Thickness.DOUBLE;
 
         if (topDouble) {
             if (rightDouble) {
@@ -358,10 +393,10 @@ public class Window {
 
     private Character getBottomRightCornerChar() {
         boolean bottomDouble =
-            windowBorderBottom.getThickness() == WindowBorder.Thickness.DOUBLE;
+            windowBorderBottom.thickness() == WindowBorder.Thickness.DOUBLE;
 
         boolean rightDouble =
-            windowBorderRight.getThickness() == WindowBorder.Thickness.DOUBLE;
+            windowBorderRight.thickness() == WindowBorder.Thickness.DOUBLE;
 
         if (bottomDouble) {
             if (rightDouble) {
@@ -380,10 +415,10 @@ public class Window {
 
     private Character getBottomLeftCornerChar() {
         boolean bottomDouble =
-            windowBorderBottom.getThickness() == WindowBorder.Thickness.DOUBLE;
+            windowBorderBottom.thickness() == WindowBorder.Thickness.DOUBLE;
 
         boolean leftDouble =
-            windowBorderLeft.getThickness() == WindowBorder.Thickness.DOUBLE;
+            windowBorderLeft.thickness() == WindowBorder.Thickness.DOUBLE;
 
         if (bottomDouble) {
             if (leftDouble) {
