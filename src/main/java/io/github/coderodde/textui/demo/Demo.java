@@ -15,8 +15,10 @@ public final class Demo extends Application {
 
     @Override
     public void start(Stage stage) {
-        VirtualTerminal terminal = new VirtualTerminal(80, 25, 16);
-        Window wnd               = new Window(terminal, 30, 20);
+        VirtualTerminal terminal = new VirtualTerminal(30, 30, 16);
+        Window wnd               = new Window(terminal, 15, 15);
+        
+        wnd.moveTo(5, 5);
         
         Color borderBackground = Color.BLUE;
         Color borderForeground = Color.AQUA;
@@ -36,9 +38,10 @@ public final class Demo extends Application {
         wnd.setWindowBorderLeft(new WindowBorder(DOUBLE,
                                                  borderBackground,
                                                  borderForeground));
+        
         terminal.pushWindow(wnd);
 
-//        terminal.clear();
+        terminal.clear();
         
         StackPane root = new StackPane(terminal);
 

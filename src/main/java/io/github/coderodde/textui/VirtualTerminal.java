@@ -5,6 +5,7 @@ import static io.github.coderodde.textui.MiscUtils.isOutsideOfRange;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import javafx.geometry.Bounds;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -25,9 +26,9 @@ public final class VirtualTerminal extends Canvas {
     
     private Font font    = Font.font("Monospaced", DEFAULT_FONT_SIZE);
     
-    private final double characterWidth;
-    private final double characterHeight;
-    private final double characterBaseline;
+    private final int characterWidth;
+    private final int characterHeight;
+    private final int characterBaseline;
     
     private Color backgroundColor = DEFAULT_BACKGROUND_COLOR;
     private Color foregroundColor = DEFAULT_FOREGROUND_COLOR;
@@ -48,12 +49,14 @@ public final class VirtualTerminal extends Canvas {
         Text text = new Text("M");
         text.setFont(font);
         
-        this.characterWidth     = text.getLayoutBounds().getWidth();
-        this.characterHeight    = text.getLayoutBounds().getHeight();
-        this.characterBaseline  = text.getBaselineOffset();
+        Bounds b = text.getLayoutBounds();
         
-        setWidth( Math.ceil(width  * characterWidth));
-        setHeight(Math.ceil(height * characterHeight));
+        this.characterWidth     = (int) Math.ceil(b.getWidth());
+        this.characterHeight    = (int) Math.ceil(b.getHeight());
+        this.characterBaseline  = (int) text.getBaselineOffset();
+        
+        setWidth (width  * characterWidth);
+        setHeight(height * characterHeight);
         
         getGraphicsContext2D().setFont(font);
         
@@ -120,7 +123,10 @@ public final class VirtualTerminal extends Canvas {
         drawImpl();
     }
     
-    public void drawCharacter(int row, int column, Character ch) {
+    public void drawCharacter(int row, 
+                              int column,
+                              Character ch) {
+        
         if (isOutsideOfRange(row,    height) ||
             isOutsideOfRange(column, width)) {
             return;
@@ -128,27 +134,33 @@ public final class VirtualTerminal extends Canvas {
         
         var gc = getGraphicsContext2D();
         
-        double x = column * characterWidth;
-        double y = row    * characterHeight;
+        int x = column * characterWidth;
+        int y = row    * characterHeight;
         
-        gc.setFill(backgroundColor != null 
-                ?  backgroundColor
-                : colorBuffer.getBackgroundColor(row, column));
+        Color bg = colorBuffer.getBackgroundColor(row, column);
+        Color fg = colorBuffer.getForegroundColor(row, column);
         
-        gc.fillRect(x, 
-                    y, 
-                    characterWidth, 
-                    characterHeight);
+        gc.setFill(bg != null ? bg : backgroundColor);
         
-        gc.setFill(foregroundColor != null
-                ?  foregroundColor
-                : colorBuffer.getForegroundColor(row, column));
-        
-        if (ch == null) {
-            gc.fillText(" ", x, y + characterBaseline);
-        } else {
+        if (ch != null && ch != ' ') {
+            gc.setFill(fg != null ? fg : foregroundColor);
             gc.fillText(String.valueOf(ch), x, y + characterBaseline);
         }
+        
+//        gc.fillRect(x, 
+//                    y, 
+//                    characterWidth, 
+//                    characterHeight);
+//        
+//        gc.setFill(foregroundColor != null
+//                ?  foregroundColor
+//                : colorBuffer.getForegroundColor(row, column));
+//        
+//        if (ch == null) {
+//            gc.fillText(" ", x, y + characterBaseline);
+//        } else {
+//            gc.fillText(String.valueOf(ch), x, y + characterBaseline);
+//        }
     }
     
     public void moveWindowToFront(Window wnd) {

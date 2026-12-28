@@ -1,6 +1,7 @@
 package io.github.coderodde.textui;
 
 import static io.github.coderodde.textui.MiscUtils.checkIsPositive;
+import static io.github.coderodde.textui.MiscUtils.isOutsideOfRange;
 import static io.github.coderodde.textui.WindowBorder.Thickness.SINGLE;
 import java.util.Objects;
 
@@ -104,6 +105,11 @@ public class Window {
                 
                 System.out.println("x = " + x + ", y = " + y);
                 
+                if (isOutsideOfRange(x, width) ||
+                    isOutsideOfRange(y, height)) {
+                    continue;
+                }
+                
                 terminal.getCharacterBuffer()
                         .set(y, x, charBuffer.get(y, x));
                 
@@ -151,15 +157,19 @@ public class Window {
 
         if (windowBorderTop.thickness() 
                 == WindowBorder.Thickness.SINGLE) {
-
+            
             for (int x = 1; x < width - 1; ++x) {
                 charBuffer.set(0, x, CHAR_SINGLE_HORIZONTAL);
+                
+                setBorderColors(0, x, windowBorderTop);
             }
         } else if (windowBorderTop.thickness()
                 == WindowBorder.Thickness.DOUBLE) {
 
             for (int x = 1; x < width - 1; ++x) {
                 charBuffer.set(0, x, CHAR_DOUBLE_HORIZONTAL);
+                
+                setBorderColors(0, x, windowBorderTop);
             }
         }
     }
@@ -173,13 +183,17 @@ public class Window {
                 == WindowBorder.Thickness.SINGLE) {
 
             for (int x = 1; x < width - 1; ++x) {
-                charBuffer.set(0, x, CHAR_SINGLE_HORIZONTAL);
+                charBuffer.set(height - 1, x, CHAR_SINGLE_HORIZONTAL);
+                
+                setBorderColors(height - 1, x, windowBorderBottom);
             }
         } else if (windowBorderBottom.thickness()
                 == WindowBorder.Thickness.DOUBLE) {
 
             for (int x = 1; x < width - 1; ++x) {
-                charBuffer.set(0, x, CHAR_DOUBLE_HORIZONTAL);
+                charBuffer.set(height - 1, x, CHAR_DOUBLE_HORIZONTAL);
+                
+                setBorderColors(height - 1, x, windowBorderBottom);
             }
         }
     }
@@ -192,14 +206,18 @@ public class Window {
         if (windowBorderRight.thickness() 
                 == WindowBorder.Thickness.SINGLE) {
 
-            for (int x = 1; x < width - 1; ++x) {
-                charBuffer.set(0, x, CHAR_SINGLE_VERTICAL);
+            for (int y = 1; y < height - 1; ++y) {
+                charBuffer.set(y, width - 1, CHAR_SINGLE_VERTICAL);
+                
+                setBorderColors(y, width - 1, windowBorderRight);
             }
         } else if (windowBorderRight.thickness()
                 == WindowBorder.Thickness.DOUBLE) {
 
-            for (int x = 1; x < width - 1; ++x) {
-                charBuffer.set(0, x, CHAR_DOUBLE_HORIZONTAL);
+            for (int y = 1; y < height - 1; ++y) {
+                charBuffer.set(y, width - 1, CHAR_DOUBLE_HORIZONTAL);
+                
+                setBorderColors(y, width - 1, windowBorderRight);
             }
         }
     }
@@ -212,21 +230,24 @@ public class Window {
         if (windowBorderLeft.thickness() 
                 == WindowBorder.Thickness.SINGLE) {
 
-            for (int x = 1; x < width - 1; ++x) {
-                charBuffer.set(0, x, CHAR_SINGLE_VERTICAL);
+            for (int y = 1; y < height - 1; ++y) {
+                charBuffer.set(y, 0, CHAR_SINGLE_VERTICAL);
+                
+                setBorderColors(y, 0, windowBorderLeft);
             }
         } else if (windowBorderLeft.thickness()
                 == WindowBorder.Thickness.DOUBLE) {
 
-            for (int x = 1; x < width - 1; ++x) {
-                charBuffer.set(0, x, CHAR_DOUBLE_HORIZONTAL);
+            for (int y = 1; y < height - 1; ++y) {
+                charBuffer.set(y, 0, CHAR_DOUBLE_HORIZONTAL);
+                
+                setBorderColors(y, 0, windowBorderLeft);
             }
         }
     }
 
     private void printWindowBorderCorners() {
         printWindowBorderCornerTopLeft();
-        // I need the 3 following methods:
         printWindowBorderCornerTopRight();
         printWindowBorderCornerBottomRight();
         printWindowBorderCornerBottomLeft();
@@ -433,5 +454,10 @@ public class Window {
                 return CHAR_BOTTOM_LEFT_CORNER_SINGLE_SINGLE;
             }
         }
+    }
+
+    private void setBorderColors(int y, int x, WindowBorder windowBorder) {
+        colorBuffer.setBackgroundColor(y, x, windowBorder.backgroundColor());
+        colorBuffer.setForegroundColor(y, x, windowBorder.foregroundColor());
     }
 }
