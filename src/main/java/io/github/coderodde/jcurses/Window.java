@@ -8,7 +8,6 @@ import static io.github.coderodde.jcurses.WindowBorderCorner.Location.TOP_RIGHT;
 import static io.github.coderodde.jcurses.WindowBorderLine.Position.LEFT;
 import static io.github.coderodde.jcurses.WindowBorderLine.Position.TOP;
 import static io.github.coderodde.jcurses.WindowBorderLine.Thickness.DOUBLE;
-import static io.github.coderodde.jcurses.WindowBorderLine.Thickness.SINGLE;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -21,39 +20,23 @@ import javafx.scene.paint.Color;
  */
 public class Window {
 
+    private static final int MINIMUM_WIDTH  = 4;
+    private static final int MINIMUM_HEIGHT = 4;
+    
     public static final char CHAR_SINGLE_HORIZONTAL = '\u2500';
     public static final char CHAR_DOUBLE_HORIZONTAL = '\u2550';
     public static final char CHAR_SINGLE_VERTICAL   = '\u2502';
     public static final char CHAR_DOUBLE_VERTICAL   = '\u2551';
 
-    // Top-left corners:
-    public static final char CHAR_TOP_LEFT_CORNER_SINGLE_SINGLE = '\u250C'; // ┌
-    public static final char CHAR_TOP_LEFT_CORNER_SINGLE_DOUBLE = '\u2553'; // ╓
-    public static final char CHAR_TOP_LEFT_CORNER_DOUBLE_SINGLE = '\u2552'; // ╒
-    public static final char CHAR_TOP_LEFT_CORNER_DOUBLE_DOUBLE = '\u2554'; // ╔
-
-    // Top-right corners:
-    public static final char CHAR_TOP_RIGHT_CORNER_SINGLE_SINGLE = '\u2510'; // ┐
-    public static final char CHAR_TOP_RIGHT_CORNER_SINGLE_DOUBLE = '\u2556'; // ╖
-    public static final char CHAR_TOP_RIGHT_CORNER_DOUBLE_SINGLE = '\u2555'; // ╕
-    public static final char CHAR_TOP_RIGHT_CORNER_DOUBLE_DOUBLE = '\u2557'; // ╗
-
-    // Bottom-left corners:
-    public static final char CHAR_BOTTOM_LEFT_CORNER_SINGLE_SINGLE = '\u2514'; // └
-    public static final char CHAR_BOTTOM_LEFT_CORNER_SINGLE_DOUBLE = '\u2559'; // ╙
-    public static final char CHAR_BOTTOM_LEFT_CORNER_DOUBLE_SINGLE = '\u2558'; // ╘
-    public static final char CHAR_BOTTOM_LEFT_CORNER_DOUBLE_DOUBLE = '\u255A'; // ╚
-
-    // Bottom-right corners:
-    public static final char CHAR_BOTTOM_RIGHT_CORNER_SINGLE_SINGLE = '\u2518'; // ┘
-    public static final char CHAR_BOTTOM_RIGHT_CORNER_SINGLE_DOUBLE = '\u255C'; // ╜
-    public static final char CHAR_BOTTOM_RIGHT_CORNER_DOUBLE_SINGLE = '\u255B'; // ╛
-    public static final char CHAR_BOTTOM_RIGHT_CORNER_DOUBLE_DOUBLE = '\u255D'; // ╝
-
     private int startX;
     private int startY;
     private int height;
     private int width;
+    private int minHeight;
+    private int maxHeight;
+    private int minWidth;
+    private int maxWidth;
+    private boolean resizable = true;
 
     private CharBuffer  charBuffer;
     private ColorBuffer colorBuffer;
@@ -75,13 +58,91 @@ public class Window {
                   int             height) {
 
         this.terminal   = Objects.requireNonNull(terminal);
-        this.width      = checkIsPositive(width);
-        this.height     = checkIsPositive(height);
+        this.width      = Math.max(MINIMUM_WIDTH,  width);
+        this.height     = Math.max(MINIMUM_HEIGHT, height);
+        
+        minWidth  = MINIMUM_WIDTH;
+        minHeight = MINIMUM_HEIGHT;
+        
+        maxWidth  = Integer.MAX_VALUE;
+        maxHeight = Integer.MAX_VALUE;
 
-        charBuffer  = new CharBuffer (width, height);
-        colorBuffer = new ColorBuffer(width, height); 
+        charBuffer  = new CharBuffer (this.width, this.height);
+        colorBuffer = new ColorBuffer(this.width, this.height); 
+    }
+    
+    public void setResizable(boolean resizable) {
+        this.resizable = resizable;
     }
 
+    public int getWidth() {
+        return width;
+    }
+    
+    public int getHeight() {
+        return height;
+    }
+    
+    public void setWidth(int width) {
+        this.width = Math.clamp(width, minWidth, maxWidth);
+    }
+    
+    public void setHeight(int height) {
+        this.height = Math.clamp(height, minHeight, maxHeight);
+    }
+    
+    public int getMinWidth() {
+        return minWidth;
+    }
+    
+    public int getMaxWidth() {
+        return maxWidth;
+    }
+    
+    public int getMinHeight() {
+        return minHeight;
+    }
+    
+    public int getMaxHeight() {
+        return maxHeight;
+    }
+    
+    public void setMinWidth(int minWidth) {
+        if (width < minWidth) {
+            width = minWidth;
+        }
+        
+        this.minWidth = Math.max(MINIMUM_WIDTH, minWidth);
+        this.maxWidth = Math.min(this.minWidth, this.maxWidth);
+    }
+    
+    public void setMaxWidth(int maxWidth) {
+        if (width > maxWidth) {
+            width = maxWidth;
+        }
+        
+        this.maxWidth = Math.max(MINIMUM_WIDTH, maxWidth);
+        this.minWidth = Math.min(this.maxWidth, this.minWidth);
+    }
+    
+    public void setMinHeight(int minHeight) {
+        if (height < minHeight) {
+            height = minHeight;
+        }
+        
+        this.minHeight = Math.max(MINIMUM_HEIGHT, minHeight);
+        this.maxHeight = Math.max(this.maxHeight, this.minHeight);
+    }
+    
+    public void setMaxHeight(int maxHeight) {
+        if (height > maxHeight) {
+            height = maxHeight;
+        }
+        
+        this.maxHeight = Math.max(MINIMUM_HEIGHT, maxHeight);
+        this.minHeight = Math.max(this.minHeight, this.maxHeight);
+    }
+    
     public void setWindowBorderTop(WindowBorderLine border) {
         windowBorderTop = border;
     }
