@@ -2,10 +2,18 @@ package io.github.coderodde.textui;
 
 import static io.github.coderodde.textui.MiscUtils.checkIsPositive;
 import static io.github.coderodde.textui.MiscUtils.isOutsideOfRange;
+import static io.github.coderodde.textui.WindowBorderCorner.Location.BOTTOM_LEFT;
+import static io.github.coderodde.textui.WindowBorderCorner.Location.BOTTOM_RIGHT;
+import static io.github.coderodde.textui.WindowBorderCorner.Location.TOP_LEFT;
+import static io.github.coderodde.textui.WindowBorderCorner.Location.TOP_RIGHT;
+import static io.github.coderodde.textui.WindowBorderLine.Position.LEFT;
+import static io.github.coderodde.textui.WindowBorderLine.Position.TOP;
+import static io.github.coderodde.textui.WindowBorderLine.Thickness.DOUBLE;
 import static io.github.coderodde.textui.WindowBorderLine.Thickness.SINGLE;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import javafx.scene.paint.Color;
 
 /**
  *
@@ -76,22 +84,18 @@ public class Window {
 
     public void setWindowBorderTop(WindowBorderLine border) {
         windowBorderTop = border;
-        printWindowBorders();
     }
 
     public void setWindowBorderRight(WindowBorderLine border) {
         windowBorderRight = border;
-        printWindowBorders();
     }
 
     public void setWindowBorderBottom(WindowBorderLine border) {
         windowBorderBottom = border;
-        printWindowBorders();
     }
 
     public void setWindowBorderLeft(WindowBorderLine border) {
         windowBorderLeft = border;
-        printWindowBorders();
     }
     
     public void setWindowBorderCornerTopLeft(WindowBorderCorner topLeft) {
@@ -127,26 +131,26 @@ public class Window {
                 int y = startY + row;
                 
                 System.out.println("x = " + x + ", y = " + y);
-                
-                if (isOutsideOfRange(x, width) ||
-                    isOutsideOfRange(y, height)) {
-                    continue;
-                }
+                // TODO: Uncomment?
+//                if (isOutsideOfRange(x, width) ||
+//                    isOutsideOfRange(y, height)) {
+//                    continue;
+//                }
                 
                 terminal.getCharacterBuffer()
-                        .set(y, x, charBuffer.get(y, x));
+                        .set(y, x, charBuffer.get(row, column));
                 
                 terminal.getColorBuffer()
                         .setBackgroundColor(
                                 y, 
                                 x, 
-                                colorBuffer.getBackgroundColor(y, x));
+                                colorBuffer.getBackgroundColor(row, column));
                 
                 terminal.getColorBuffer()
                         .setForegroundColor(
                                 y, 
                                 x, 
-                                colorBuffer.getForegroundColor(y, x));
+                                colorBuffer.getForegroundColor(row, column));
             }
         }
         
@@ -183,10 +187,54 @@ public class Window {
     }
 
     private void printWindowBorderLines() {
-        printWindowBorderTop();
-        printWindowBorderRight();
-        printWindowBorderBottom();
-        printWindowBorderLeft();
+        printWindowBorderLine(windowBorderTop);
+        printWindowBorderLine(windowBorderRight);
+        printWindowBorderLine(windowBorderBottom);
+        printWindowBorderLine(windowBorderLeft);
+    }
+    
+    private void printWindowBorderLine(WindowBorderLine border) {
+        if (border == null) {
+            return;
+        }
+        
+        boolean isDouble = border.thickness() == DOUBLE;
+        
+        switch (border.position()) {
+            case TOP, BOTTOM -> {
+                int row = border.position() == TOP ? 0 : height - 1;
+                
+                char ch = isDouble
+                        ? CHAR_DOUBLE_HORIZONTAL
+                        : CHAR_SINGLE_HORIZONTAL;
+                
+                for (int column = 1; column < width - 1; ++column) {
+                    paintBorderCell(row,
+                                    column,
+                                    ch,
+                                    border.backgroundColor(),
+                                    border.foregroundColor());
+                }
+            }
+            
+            case LEFT, RIGHT -> {
+                int column = border.position() == LEFT 
+                           ? 0
+                           : width - 1;
+                
+                char ch = isDouble 
+                        ? CHAR_DOUBLE_VERTICAL
+                        : CHAR_SINGLE_VERTICAL;
+                
+                for (int row = 1; row < height - 1; ++row) {
+                    paintBorderCell(row,
+                                    column,
+                                    ch,
+                                    border.backgroundColor(),
+                                    border.foregroundColor());
+                }
+            }
+        }
     }
 
     private void printWindowBorderTop() {
@@ -286,10 +334,33 @@ public class Window {
     }
 
     private void printWindowBorderCorners() {
-        printWindowBorderCornerTopLeft();
-        printWindowBorderCornerTopRight();
-        printWindowBorderCornerBottomRight();
-        printWindowBorderCornerBottomLeft();
+        printWindowBorderCorner(0,
+                                0,
+                                windowBorderTop,
+                                windowBorderLeft,
+                                windowBorderCornerTopLeft,
+                                TOP_LEFT);
+        
+        printWindowBorderCorner(0,
+                                width - 1,
+                                windowBorderTop,
+                                windowBorderRight,
+                                windowBorderCornerTopRight,
+                                TOP_RIGHT);
+        
+        printWindowBorderCorner(height - 1,
+                                0,
+                                windowBorderBottom,
+                                windowBorderLeft,
+                                windowBorderCornerBottomLeft,
+                                BOTTOM_LEFT);
+        
+        printWindowBorderCorner(height - 1,
+                                width - 1,
+                                windowBorderBottom,
+                                windowBorderRight,
+                                windowBorderCornerBottomRight,
+                                BOTTOM_RIGHT);
     }
 
     private void printWindowBorderCornerTopLeft() {
@@ -498,5 +569,66 @@ public class Window {
     private void setBorderColors(int y, int x, WindowBorderLine windowBorder) {
         colorBuffer.setBackgroundColor(y, x, windowBorder.backgroundColor());
         colorBuffer.setForegroundColor(y, x, windowBorder.foregroundColor());
+    }
+
+    private void paintBorderCell(int    row, 
+                                 int    column, 
+                                 char   ch, 
+                                 Color  backgroundColor,
+                                 Color  foregroundColor) {
+        
+        int terminalRow    = startY + row;
+        int terminalColumn = startX + column;
+        
+        terminal.getCharacterBuffer()
+                .set(terminalRow, 
+                     terminalColumn, 
+                     ch);
+        
+        terminal.getColorBuffer()
+                .setBackgroundColor(terminalRow, 
+                                    terminalColumn, 
+                                    backgroundColor);
+        
+        terminal.getColorBuffer()
+                .setForegroundColor(terminalRow, 
+                                    terminalColumn, 
+                                    foregroundColor);
+    }
+
+    private void printWindowBorderCorner(
+            int row, 
+            int column, 
+            WindowBorderLine horizontal, 
+            WindowBorderLine vertical, 
+            WindowBorderCorner corner,
+            WindowBorderCorner.Location location) {
+        
+        Character ch = WindowBorderCorner.getCornerCharacter(horizontal,
+                                                             vertical, 
+                                                             location);
+        
+        if (ch == null) {
+            return;
+        }
+        
+        if (corner != null) {
+            paintBorderCell(row,
+                            column,
+                            ch,
+                            corner.backgroundColor(),
+                            corner.foregroundColor());
+            return;
+        }
+        
+        WindowBorderLine colorSource = horizontal != null 
+                                     ? horizontal
+                                     : vertical;
+        
+        paintBorderCell(row,
+                        column,
+                        ch,
+                        colorSource.backgroundColor(),
+                        colorSource.foregroundColor());
     }
 }

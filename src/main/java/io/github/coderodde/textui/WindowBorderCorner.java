@@ -1,11 +1,10 @@
 package io.github.coderodde.textui;
 
 import static io.github.coderodde.textui.WindowBorderLine.Thickness.DOUBLE;
-import static io.github.coderodde.textui.WindowBorderLine.Thickness.SINGLE;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 import javafx.scene.paint.Color;
+
+import static io.github.coderodde.textui.WindowBorderLine.Thickness.SINGLE;
 
 /**
  *
@@ -15,9 +14,6 @@ public final class  WindowBorderCorner {
     private final Window    ownerWindow;
     private final Color     backgroundColor;
     private final Color     foregroundColor;
-    
-    private final Map<BorderLinePair, 
-                      Character> cornerCharMap = new HashMap<>();
     
     public WindowBorderCorner(Window  ownerWindow,
                               Color   backgroundColor,
@@ -37,6 +33,13 @@ public final class  WindowBorderCorner {
         BOTTOM_RIGHT;
     }
     
+    private static final char[][] CORNER_CHARACTERS = {
+        {'┌', '╓', '╒', '╔'},
+        {'┐', '╖', '╕', '╗'},
+        {'└', '╙', '╘', '╚'},
+        {'┘', '╜', '╛', '╝'}
+    };
+    
     public Color backgroundColor() {
         return backgroundColor;
     }
@@ -45,7 +48,43 @@ public final class  WindowBorderCorner {
         return foregroundColor;
     }
     
+    public static Character getCornerCharacter(WindowBorderLine horizontal,
+                                               WindowBorderLine vertical,
+                                               Location location) {
+        
+        if (horizontal == null && vertical == null) {
+            return null;
+        }
+        
+        if (horizontal == null) {
+            return vertical.thickness() == DOUBLE
+                ? Window.CHAR_DOUBLE_VERTICAL
+                : Window.CHAR_SINGLE_VERTICAL;
+        }
+        
+        if (vertical == null) {
+            return horizontal.thickness() == DOUBLE
+                ? Window.CHAR_DOUBLE_HORIZONTAL
+                : Window.CHAR_SINGLE_HORIZONTAL;
+        }
+        
+        int index = 0;
+        
+        if (horizontal.thickness() == DOUBLE) {
+            index |= 2;
+        }
+        
+        if (horizontal.thickness() == DOUBLE) {
+            index |= 1;
+        }
+        
+        return CORNER_CHARACTERS[location.ordinal()][index];
+    }
+    
     public Character getCornerCharacter(BorderLinePair pair) {
+        return getCornerCharacter(pair.line1(),
+                                  pair.line2(),
+                                  pair.intersectionLocation());
         Objects.requireNonNull(pair);
         
         WindowBorderLine line1 = pair.line1();
@@ -94,11 +133,15 @@ public final class  WindowBorderCorner {
     }
     
     private void buildCharMap() {
-        for (WindowBorderLine line : ownerWindow.getWindowBorderLineList()) {
-            for (WindowBorderCorner corner 
-                    : ownerWindow.getWindowBorderCornerList()) {
+        for (WindowBorderLine line1 : ownerWindow.getWindowBorderLineList()) {
+            for (WindowBorderLine line2 :
+                    ownerWindow.getWindowBorderLineList()) {
                 
-                
+                for (WindowBorderCorner corner 
+                        : ownerWindow.getWindowBorderCornerList()) {
+
+
+                }
             }
         }
     }
