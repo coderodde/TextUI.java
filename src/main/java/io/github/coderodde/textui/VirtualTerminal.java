@@ -142,25 +142,19 @@ public final class VirtualTerminal extends Canvas {
         
         gc.setFill(bg != null ? bg : backgroundColor);
         
+        
+        gc.fillRect(x, 
+                    y,
+                    characterWidth, 
+                    characterHeight);
+        
         if (ch != null && ch != ' ') {
             gc.setFill(fg != null ? fg : foregroundColor);
-            gc.fillText(String.valueOf(ch), x, y + characterBaseline);
+            
+            gc.fillText(String.valueOf(ch), 
+                        x,
+                        y + characterBaseline);
         }
-        
-//        gc.fillRect(x, 
-//                    y, 
-//                    characterWidth, 
-//                    characterHeight);
-//        
-//        gc.setFill(foregroundColor != null
-//                ?  foregroundColor
-//                : colorBuffer.getForegroundColor(row, column));
-//        
-//        if (ch == null) {
-//            gc.fillText(" ", x, y + characterBaseline);
-//        } else {
-//            gc.fillText(String.valueOf(ch), x, y + characterBaseline);
-//        }
     }
     
     public void moveWindowToFront(Window wnd) {
