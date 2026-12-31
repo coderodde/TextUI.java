@@ -1,6 +1,5 @@
 package io.github.coderodde.jcurses;
 
-import static io.github.coderodde.jcurses.MiscUtils.checkIsPositive;
 import static io.github.coderodde.jcurses.WindowBorderCorner.Location.BOTTOM_LEFT;
 import static io.github.coderodde.jcurses.WindowBorderCorner.Location.BOTTOM_RIGHT;
 import static io.github.coderodde.jcurses.WindowBorderCorner.Location.TOP_LEFT;
@@ -84,11 +83,20 @@ public class Window {
     }
     
     public void setWidth(int width) {
-        this.width = Math.clamp(width, minWidth, maxWidth);
+        resize(width, height);
     }
     
     public void setHeight(int height) {
-        this.height = Math.clamp(height, minHeight, maxHeight);
+        resize(width, height);
+    }
+    
+    public void resize(int width, int height) {
+        if (!resizable) {
+            return;
+        }
+        
+        resizeImpl(Math.clamp(width,  minWidth,  maxWidth),
+                   Math.clamp(height, minHeight, maxHeight));
     }
     
     public int getMinWidth() {
@@ -108,39 +116,33 @@ public class Window {
     }
     
     public void setMinWidth(int minWidth) {
-        if (width < minWidth) {
-            width = minWidth;
-        }
-        
         this.minWidth = Math.max(MINIMUM_WIDTH, minWidth);
-        this.maxWidth = Math.min(this.minWidth, this.maxWidth);
+        this.maxWidth = Math.max(this.minWidth, this.maxWidth);
+        
+        resizeImpl(Math.clamp(width, this.minWidth, this.maxWidth), height);
     }
     
     public void setMaxWidth(int maxWidth) {
-        if (width > maxWidth) {
-            width = maxWidth;
-        }
-        
         this.maxWidth = Math.max(MINIMUM_WIDTH, maxWidth);
-        this.minWidth = Math.min(this.maxWidth, this.minWidth);
+        this.minWidth = Math.min(this.minWidth, this.maxWidth);
+        
+        resizeImpl(Math.clamp(width, this.minWidth, this.maxWidth), height);
     }
     
     public void setMinHeight(int minHeight) {
-        if (height < minHeight) {
-            height = minHeight;
-        }
-        
         this.minHeight = Math.max(MINIMUM_HEIGHT, minHeight);
-        this.maxHeight = Math.max(this.maxHeight, this.minHeight);
+        this.maxHeight = Math.max(this.minHeight, this.maxHeight);
+        
+        resizeImpl(width,
+                   Math.clamp(height, this.minHeight, this.maxHeight));
     }
     
     public void setMaxHeight(int maxHeight) {
-        if (height > maxHeight) {
-            height = maxHeight;
-        }
-        
         this.maxHeight = Math.max(MINIMUM_HEIGHT, maxHeight);
-        this.minHeight = Math.max(this.minHeight, this.maxHeight);
+        this.minHeight = Math.min(this.minHeight, this.maxHeight);
+        
+        resizeImpl(width,
+                   Math.clamp(height, this.minHeight, this.maxHeight));
     }
     
     public void setWindowBorderTop(WindowBorderLine border) {
@@ -229,10 +231,10 @@ public class Window {
     
     public List<WindowBorderCorner> getWindowBorderCornerList() {
         return Collections.unmodifiableList(
-                List.of(windowBorderCornerTopLeft,
-                        windowBorderCornerTopRight,
-                        windowBorderCornerBottomLeft,
-                        windowBorderCornerBottomRight));
+                Arrays.asList(windowBorderCornerTopLeft,
+                              windowBorderCornerTopRight,
+                              windowBorderCornerBottomLeft,
+                              windowBorderCornerBottomRight));
     }
 
     private void printWindowBorders() {
@@ -291,102 +293,6 @@ public class Window {
         }
     }
 
-    private void printWindowBorderTop() {
-        if (windowBorderTop == null) {
-            return;
-        }
-
-        if (windowBorderTop.thickness() 
-                == WindowBorderLine.Thickness.SINGLE) {
-            
-            for (int x = 1; x < width - 1; ++x) {
-                charBuffer.set(0, x, CHAR_SINGLE_HORIZONTAL);
-                
-                setBorderColors(0, x, windowBorderTop);
-            }
-        } else if (windowBorderTop.thickness()
-                == WindowBorderLine.Thickness.DOUBLE) {
-
-            for (int x = 1; x < width - 1; ++x) {
-                charBuffer.set(0, x, CHAR_DOUBLE_HORIZONTAL);
-                
-                setBorderColors(0, x, windowBorderTop);
-            }
-        }
-    }
-
-    private void printWindowBorderBottom() {
-        if (windowBorderBottom == null) {   
-            return;
-        }
-
-        if (windowBorderBottom.thickness() 
-                == WindowBorderLine.Thickness.SINGLE) {
-
-            for (int x = 1; x < width - 1; ++x) {
-                charBuffer.set(height - 1, x, CHAR_SINGLE_HORIZONTAL);
-                
-                setBorderColors(height - 1, x, windowBorderBottom);
-            }
-        } else if (windowBorderBottom.thickness()
-                == WindowBorderLine.Thickness.DOUBLE) {
-
-            for (int x = 1; x < width - 1; ++x) {
-                charBuffer.set(height - 1, x, CHAR_DOUBLE_HORIZONTAL);
-                
-                setBorderColors(height - 1, x, windowBorderBottom);
-            }
-        }
-    }
-
-    private void printWindowBorderRight() {
-        if (windowBorderRight == null) {   
-            return;
-        }
-
-        if (windowBorderRight.thickness() 
-                == WindowBorderLine.Thickness.SINGLE) {
-
-            for (int y = 1; y < height - 1; ++y) {
-                charBuffer.set(y, width - 1, CHAR_SINGLE_VERTICAL);
-                
-                setBorderColors(y, width - 1, windowBorderRight);
-            }
-        } else if (windowBorderRight.thickness()
-                == WindowBorderLine.Thickness.DOUBLE) {
-
-            for (int y = 1; y < height - 1; ++y) {
-                charBuffer.set(y, width - 1, CHAR_DOUBLE_HORIZONTAL);
-                
-                setBorderColors(y, width - 1, windowBorderRight);
-            }
-        }
-    }
-
-    private void printWindowBorderLeft() {
-        if (windowBorderLeft == null) {   
-            return;
-        }
-
-        if (windowBorderLeft.thickness() 
-                == WindowBorderLine.Thickness.SINGLE) {
-
-            for (int y = 1; y < height - 1; ++y) {
-                charBuffer.set(y, 0, CHAR_SINGLE_VERTICAL);
-                
-                setBorderColors(y, 0, windowBorderLeft);
-            }
-        } else if (windowBorderLeft.thickness()
-                == WindowBorderLine.Thickness.DOUBLE) {
-
-            for (int y = 1; y < height - 1; ++y) {
-                charBuffer.set(y, 0, CHAR_DOUBLE_HORIZONTAL);
-                
-                setBorderColors(y, 0, windowBorderLeft);
-            }
-        }
-    }
-
     private void printWindowBorderCorners() {
         printWindowBorderCorner(0,
                                 0,
@@ -417,19 +323,6 @@ public class Window {
                                 BOTTOM_RIGHT);
     }
     
-    private void setBorderColors(int row, 
-                                 int column, 
-                                 WindowBorderLine windowBorder) {
-        
-        colorBuffer.setBackgroundColor(row, 
-                                       column,
-                                       windowBorder.backgroundColor());
-        
-        colorBuffer.setForegroundColor(row, 
-                                       column,
-                                       windowBorder.foregroundColor());
-    }
-
     private void paintBorderCell(int    row, 
                                  int    column, 
                                  char   ch, 
@@ -489,5 +382,44 @@ public class Window {
                         ch,
                         colorSource.backgroundColor(),
                         colorSource.foregroundColor());
+    }
+    
+    private void resizeImpl(int newWidth, int newHeight) {
+        if (newWidth == width && newHeight == height) {
+            return;
+        }
+        
+        CharBuffer newCharBuffer = new CharBuffer(newWidth,
+                                                  newHeight);
+        
+        ColorBuffer newColorBuffer = new ColorBuffer(newWidth,
+                                                     newHeight);
+        
+        int copyWidth  = Math.min(width,  newWidth);
+        int copyHeight = Math.min(height, newHeight);
+        
+        for (int row = 0; row < copyHeight; ++row) {
+            for (int column = 0; column < copyWidth; ++column) {
+                
+                newCharBuffer.set(row, 
+                                  column, 
+                                  charBuffer.get(row, column));
+                
+                newColorBuffer.setBackgroundColor(
+                        row, 
+                        column, 
+                        colorBuffer.getBackgroundColor(row, column));
+                
+                newColorBuffer.setForegroundColor(
+                        row, 
+                        column,
+                        colorBuffer.getForegroundColor(row, column));
+            }
+        }
+        
+        this.width       = newWidth;
+        this.height      = newHeight;
+        this.charBuffer  = newCharBuffer;
+        this.colorBuffer = newColorBuffer;
     }
 }
