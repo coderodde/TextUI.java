@@ -1,6 +1,6 @@
-package io.github.coderodde.textui;
+package io.github.coderodde.jcurses;
 
-import static io.github.coderodde.textui.WindowBorderLine.Thickness.DOUBLE;
+import static io.github.coderodde.jcurses.WindowBorderLine.Thickness.DOUBLE;
 import java.util.Objects;
 import javafx.scene.paint.Color;
 

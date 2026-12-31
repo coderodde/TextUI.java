@@ -1,7 +1,7 @@
-package io.github.coderodde.textui;
+package io.github.coderodde.jcurses;
 
-import static io.github.coderodde.textui.MiscUtils.checkIsPositive;
-import static io.github.coderodde.textui.MiscUtils.isOutsideOfRange;
+import static io.github.coderodde.jcurses.MiscUtils.checkIsPositive;
+import static io.github.coderodde.jcurses.MiscUtils.isOutsideOfRange;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

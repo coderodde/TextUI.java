@@ -1,8 +1,8 @@
-package io.github.coderodde.textui;
+package io.github.coderodde.jcurses;
 
-import static io.github.coderodde.textui.MiscUtils.checkIsPositive;
-import static io.github.coderodde.textui.MiscUtils.checkIsWithinRange;
-import static io.github.coderodde.textui.MiscUtils.isOutsideOfRange;
+import static io.github.coderodde.jcurses.MiscUtils.checkIsPositive;
+import static io.github.coderodde.jcurses.MiscUtils.checkIsWithinRange;
+import static io.github.coderodde.jcurses.MiscUtils.isOutsideOfRange;
 
 /**
  *

@@ -1,14 +1,14 @@
-package io.github.coderodde.textui;
+package io.github.coderodde.jcurses;
 
-import static io.github.coderodde.textui.MiscUtils.checkIsPositive;
-import static io.github.coderodde.textui.WindowBorderCorner.Location.BOTTOM_LEFT;
-import static io.github.coderodde.textui.WindowBorderCorner.Location.BOTTOM_RIGHT;
-import static io.github.coderodde.textui.WindowBorderCorner.Location.TOP_LEFT;
-import static io.github.coderodde.textui.WindowBorderCorner.Location.TOP_RIGHT;
-import static io.github.coderodde.textui.WindowBorderLine.Position.LEFT;
-import static io.github.coderodde.textui.WindowBorderLine.Position.TOP;
-import static io.github.coderodde.textui.WindowBorderLine.Thickness.DOUBLE;
-import static io.github.coderodde.textui.WindowBorderLine.Thickness.SINGLE;
+import static io.github.coderodde.jcurses.MiscUtils.checkIsPositive;
+import static io.github.coderodde.jcurses.WindowBorderCorner.Location.BOTTOM_LEFT;
+import static io.github.coderodde.jcurses.WindowBorderCorner.Location.BOTTOM_RIGHT;
+import static io.github.coderodde.jcurses.WindowBorderCorner.Location.TOP_LEFT;
+import static io.github.coderodde.jcurses.WindowBorderCorner.Location.TOP_RIGHT;
+import static io.github.coderodde.jcurses.WindowBorderLine.Position.LEFT;
+import static io.github.coderodde.jcurses.WindowBorderLine.Position.TOP;
+import static io.github.coderodde.jcurses.WindowBorderLine.Thickness.DOUBLE;
+import static io.github.coderodde.jcurses.WindowBorderLine.Thickness.SINGLE;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;

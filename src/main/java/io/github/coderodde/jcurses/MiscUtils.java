@@ -1,4 +1,4 @@
-package io.github.coderodde.textui;
+package io.github.coderodde.jcurses;
 
 import javafx.stage.Screen;
 

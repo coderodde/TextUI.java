@@ -1,14 +1,14 @@
-package io.github.coderodde.textui.demo;
+package io.github.coderodde.jcurses.demo;
 
-import io.github.coderodde.textui.VirtualTerminal;
-import io.github.coderodde.textui.Window;
-import io.github.coderodde.textui.WindowBorderLine;
-import static io.github.coderodde.textui.WindowBorderLine.Position.BOTTOM;
-import static io.github.coderodde.textui.WindowBorderLine.Position.LEFT;
-import static io.github.coderodde.textui.WindowBorderLine.Position.RIGHT;
-import static io.github.coderodde.textui.WindowBorderLine.Position.TOP;
-import static io.github.coderodde.textui.WindowBorderLine.Thickness.DOUBLE;
-import static io.github.coderodde.textui.WindowBorderLine.Thickness.SINGLE;
+import io.github.coderodde.jcurses.VirtualTerminal;
+import io.github.coderodde.jcurses.Window;
+import io.github.coderodde.jcurses.WindowBorderLine;
+import static io.github.coderodde.jcurses.WindowBorderLine.Position.BOTTOM;
+import static io.github.coderodde.jcurses.WindowBorderLine.Position.LEFT;
+import static io.github.coderodde.jcurses.WindowBorderLine.Position.RIGHT;
+import static io.github.coderodde.jcurses.WindowBorderLine.Position.TOP;
+import static io.github.coderodde.jcurses.WindowBorderLine.Thickness.DOUBLE;
+import static io.github.coderodde.jcurses.WindowBorderLine.Thickness.SINGLE;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
