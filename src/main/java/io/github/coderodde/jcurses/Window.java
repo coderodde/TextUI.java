@@ -115,6 +115,21 @@ public class Window {
         return maxHeight;
     }
     
+    public int getStartX() {
+        return startX;
+    }
+    
+    public int getStartY() {
+        return startY;
+    }
+    
+    public boolean containsTopBorderCell(int x, int y) {
+        return windowBorderTop != null 
+                && y == startY
+                && x >= startX
+                && x < startX + width;
+    }
+    
     public void setMinWidth(int minWidth) {
         this.minWidth = Math.max(MINIMUM_WIDTH, minWidth);
         this.maxWidth = Math.max(this.minWidth, this.maxWidth);
@@ -193,8 +208,14 @@ public class Window {
                 int x = startX + column;
                 int y = startY + row;
                 
+                if (!terminal.containsCell(x, y)) {
+                    continue;
+                }
+                
                 terminal.getCharacterBuffer()
-                        .set(y, x, charBuffer.get(row, column));
+                        .set(y,
+                             x, 
+                             charBuffer.get(row, column));
                 
                 terminal.getColorBuffer()
                         .setBackgroundColor(
@@ -331,6 +352,10 @@ public class Window {
         
         int terminalRow    = startY + row;
         int terminalColumn = startX + column;
+        
+        if (!terminal.containsCell(terminalColumn, terminalRow)) {
+            return;
+        }
         
         terminal.getCharacterBuffer()
                 .set(terminalRow, 

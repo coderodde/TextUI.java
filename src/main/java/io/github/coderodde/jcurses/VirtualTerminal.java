@@ -6,8 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import javafx.geometry.Bounds;
+import javafx.scene.Cursor;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
@@ -38,9 +41,15 @@ public final class VirtualTerminal extends Canvas {
     
     private final List<Window> windowStack = new ArrayList<>();
     
+    private Window draggedWindow;
+    private int dragOffsetX;
+    private int dragOffsetY;
+    
     public VirtualTerminal(int width,
                            int height,
                            int fontSize) {
+        
+        
         
         this.width      = checkIsPositive(width);
         this.height     = checkIsPositive(height);
@@ -62,6 +71,8 @@ public final class VirtualTerminal extends Canvas {
         
         characterBuffer = new CharBuffer (width, height);
         colorBuffer     = new ColorBuffer(width, height);
+        
+        installMouseListeners();
     }
     
     public VirtualTerminal(int width, int height) {
@@ -116,6 +127,8 @@ public final class VirtualTerminal extends Canvas {
     }
     
     public void draw() {
+        clearBuffers();
+        
         for (Window wnd : windowStack) {
             wnd.draw();
         }
@@ -181,6 +194,11 @@ public final class VirtualTerminal extends Canvas {
     public GraphicsContext getGraphicsContext() {
         return super.getGraphicsContext2D();
     }
+    
+    public boolean containsCell(int x, int y) {
+        return 0 <= x && x < width &&
+               0 <= y && y < height;
+    }
 
     private void drawImpl() {
         for (int row = 0; row < height; ++row) {
@@ -189,6 +207,90 @@ public final class VirtualTerminal extends Canvas {
                 drawCharacter(row, 
                               column,
                               characterBuffer.get(row, column));
+            }
+        }
+    }
+    
+    private void installMouseListeners() {
+        setOnMousePressed (this::handleMousePressed);
+        setOnMouseDragged (this::handleMouseDragged);
+        setOnMouseReleased(this::handleMouseReleased);
+        
+        setOnMouseMoved(e -> {
+            int x = (int) Math.floor(e.getX() / characterWidth);
+            int y = (int) Math.floor(e.getY() / characterHeight);
+            
+            Window wnd = peekWindow(x, y);
+            
+            setCursor(wnd != null && wnd.containsTopBorderCell(x, y)
+                      ? Cursor.MOVE
+                      : Cursor.DEFAULT);
+        });
+    }
+    
+    private void handleMousePressed(MouseEvent e) {
+        if (e.getButton() != MouseButton.PRIMARY) {
+            return;
+        }
+        
+        int x = (int) Math.floor(e.getX() / characterWidth);
+        int y = (int) Math.floor(e.getY() / characterHeight);
+        
+        Window wnd = peekWindow(x, y);
+        
+        if (wnd == null) {
+            return;
+        }
+        
+        moveWindowToFront(wnd);
+        
+        if (wnd.containsTopBorderCell(x, y)) {
+            draggedWindow = wnd;
+            
+            dragOffsetX = x - wnd.getStartX();
+            dragOffsetY = y - wnd.getStartY();
+        }
+        
+        draw();
+    }
+    
+    private void handleMouseDragged(MouseEvent e) {
+        if (draggedWindow == null) {
+            return;
+        }
+        
+        int x = (int) Math.floor(e.getX() / characterWidth);
+        int y = (int) Math.floor(e.getY() / characterHeight);
+        
+        int newX = x - dragOffsetX;
+        int newY = y - dragOffsetY;
+        
+        newX = Math.clamp(newX, 1 - draggedWindow.getWidth(), width - 1);
+        newY = Math.clamp(newY, 0, height - 1);
+        
+        draggedWindow.moveTo(newX, newY);
+        
+        draw();
+    }
+    
+    private void handleMouseReleased(MouseEvent e) {
+        if (e.getButton() == MouseButton.PRIMARY) {
+            draggedWindow = null;
+        }
+    }
+    
+    private void clearBuffers() {
+        for (int row = 0; row < height; ++row) {
+            for (int column = 0; column < width; ++column) {
+                characterBuffer.set(row, column, ' ');
+                
+                colorBuffer.setBackgroundColor(row, 
+                                               column, 
+                                               backgroundColor);
+                
+                colorBuffer.setForegroundColor(row,
+                                               column, 
+                                               foregroundColor);
             }
         }
     }
